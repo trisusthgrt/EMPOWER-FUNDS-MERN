@@ -1,7 +1,9 @@
 import { Button, Form, Input, message } from "antd";
+import { ArrowRight, Lock, Mail } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { loginUser } from "../../../api/auth.api";
+import BrandMark from "../../../components/common/brand-mark";
 import { getApiErrorMessage } from "../../../lib/api-error";
 import { setToken } from "../../../lib/cookies";
 import WelcomeContent from "../common/welcome-content";
@@ -15,7 +17,7 @@ function LoginPage() {
       setLoading(true);
       const response = await loginUser(values);
       setToken(response.data.token);
-      message.success("Login successful");
+      message.success("Welcome back to EmpowerFunds");
       navigate("/");
     } catch (error) {
       message.error(getApiErrorMessage(error));
@@ -25,42 +27,121 @@ function LoginPage() {
   };
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 h-screen">
-      <div className="welcome-content bg-primary md:flex justify-center items-center hidden">
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-canvas">
+      {/* Desktop Showcase */}
+      <div className="hidden lg:block lg:col-span-6 xl:col-span-7">
         <WelcomeContent />
       </div>
-      <div className="form-content flex items-center justify-center">
-        <Form className="flex flex-col gap-5 w-96" layout="vertical" onFinish={onFinish}>
-          <h1 className="text-2xl font-bold text-primary">Login to your account</h1>
-          <hr />
-          <Form.Item
-            label="Email"
-            name="email"
-            rules={[{ required: true, message: "Please input your email!" }]}
-          >
-            <Input placeholder="Email" />
-          </Form.Item>
-          <Form.Item
-            label="Password"
-            name="password"
-            rules={[{ required: true, message: "Please input your password!" }]}
-          >
-            <Input type="password" placeholder="Password" />
-          </Form.Item>
-          <Button type="primary" htmlType="submit" loading={loading}>
-            Login
-          </Button>
-          <span className="text-sm">
-            Don't have an account? <Link to="/register">Register</Link>
-          </span>
-          <span className="text-sm mt-4">
-            Have a vision to make a difference? Empower your cause with us!{" "}
-            <a href="mailto:tripathy.sushobhan@gmail.com" className="text-primary font-bold">
-              Reach out to us
-            </a>{" "}
-            and let's create a campaign that changes lives together.
-          </span>
-        </Form>
+
+      {/* Form Column */}
+      <div className="lg:col-span-6 xl:col-span-5 flex flex-col justify-between min-h-screen">
+        {/* Mobile Brand Banner */}
+        <div className="lg:hidden bg-primary text-white px-6 py-7 relative overflow-hidden">
+          <div className="ef-grid-pattern absolute inset-0 opacity-40 pointer-events-none" />
+          <div className="relative z-10 flex flex-col gap-3">
+            <BrandMark variant="light" size="md" />
+            <p className="text-sm text-white/80 max-w-sm leading-relaxed">
+              Happiness doesn’t result from what we get, but from what we give.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex-1 flex items-center justify-center px-5 py-10 sm:px-10">
+          <div className="w-full max-w-[420px]">
+            <div className="mb-8">
+              <p className="ef-section-label text-accent mb-2">Welcome Back</p>
+              <h1 className="font-display text-3xl sm:text-[34px] font-semibold text-ink tracking-tight leading-tight">
+                Sign in to your account
+              </h1>
+              <p className="text-sm text-ink-secondary mt-2">
+                Continue supporting meaningful campaigns and tracking your impact.
+              </p>
+            </div>
+
+            <div className="ef-card p-6 sm:p-7">
+              <Form
+                className="flex flex-col gap-4"
+                layout="vertical"
+                onFinish={onFinish}
+                requiredMark={false}
+              >
+                <Form.Item
+                  label="Email address"
+                  name="email"
+                  rules={[
+                    { required: true, message: "Please enter your email address" },
+                    { type: "email", message: "Please enter a valid email address" },
+                  ]}
+                >
+                  <Input
+                    prefix={<Mail size={16} className="text-ink-muted mr-1" />}
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                  />
+                </Form.Item>
+
+                <Form.Item
+                  label="Password"
+                  name="password"
+                  rules={[{ required: true, message: "Please enter your password" }]}
+                >
+                  <Input.Password
+                    prefix={<Lock size={16} className="text-ink-muted mr-1" />}
+                    placeholder="Enter your password"
+                    autoComplete="current-password"
+                  />
+                </Form.Item>
+
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  size="large"
+                  loading={loading}
+                  block
+                  className="mt-2"
+                >
+                  <span className="inline-flex items-center justify-center gap-2">
+                    Sign In
+                    {!loading && <ArrowRight size={16} />}
+                  </span>
+                </Button>
+              </Form>
+
+              <div className="mt-6 pt-5 border-t border-line text-center">
+                <p className="text-sm text-ink-secondary">
+                  Don’t have an account?{" "}
+                  <Link
+                    to="/register"
+                    className="font-semibold text-primary hover:text-accent transition-colors"
+                  >
+                    Create one now
+                  </Link>
+                </p>
+              </div>
+            </div>
+
+            {/* Organizer Outreach */}
+            <div className="mt-6 p-4 rounded-2xl bg-primary-soft/70 border border-primary/10 text-xs text-ink-secondary leading-relaxed flex items-start gap-3">
+              <div className="w-8 h-8 rounded-lg bg-surface text-primary flex items-center justify-center shrink-0 border border-line">
+                <Mail size={15} />
+              </div>
+              <p>
+                Have a vision to make a difference? Empower your cause with us —{" "}
+                <a
+                  href="mailto:tripathy.sushobhan@gmail.com"
+                  className="font-semibold text-primary underline underline-offset-2 hover:text-accent transition-colors"
+                >
+                  reach out to our team
+                </a>{" "}
+                to launch a campaign together.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="px-6 py-4 text-center text-xs text-ink-muted">
+          EmpowerFunds · Secure philanthropic fundraising
+        </div>
       </div>
     </div>
   );

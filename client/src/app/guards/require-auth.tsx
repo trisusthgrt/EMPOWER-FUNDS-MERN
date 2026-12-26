@@ -2,6 +2,7 @@ import { Spin } from "antd";
 import { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { getCurrentUser } from "../../api/auth.api";
+import BrandMark from "../../components/common/brand-mark";
 import { getApiErrorMessage } from "../../lib/api-error";
 import { getToken } from "../../lib/cookies";
 import useAuthStore from "../../store/auth.store";
@@ -39,8 +40,12 @@ function RequireAuth() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-96">
-        <Spin />
+      <div className="min-h-screen bg-canvas flex flex-col items-center justify-center gap-5 px-4">
+        <BrandMark variant="dark" size="lg" />
+        <Spin size="default" />
+        <p className="text-xs font-medium text-ink-muted tracking-wide">
+          Loading your workspace...
+        </p>
       </div>
     );
   }

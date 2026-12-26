@@ -1,20 +1,37 @@
-import { Button, Image, message, Spin } from "antd";
-import { useEffect, useState } from "react";
+import { Button, Image, Skeleton, message } from "antd";
+import {
+  ArrowLeft,
+  Calendar,
+  CalendarClock,
+  CheckCircle2,
+  Expand,
+  HeartHandshake,
+  ShieldCheck,
+  Sparkles,
+  Tag,
+  UserRound,
+} from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getCampaignById } from "../../../api/campaigns.api";
 import DonationsCard from "../../../components/campaigns/donations-card";
-import PageTitle from "../../../components/common/page-title";
 import { getApiErrorMessage } from "../../../lib/api-error";
 import { getCampaignImage } from "../../../lib/campaign-image";
+import {
+  formatCategory,
+  formatShortDate,
+  getDaysRemaining,
+} from "../../../lib/format";
 import { CampaignType } from "../../../types";
 
 function CampaignInfoPage() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [campaignData, setCampaignData] = useState<CampaignType | null>(null);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const params = useParams();
 
-  const getData = async () => {
+  const getData = useCallback(async () => {
     if (!params.id) {
       return;
     }
@@ -23,56 +40,260 @@ function CampaignInfoPage() {
       setLoading(true);
       const response = await getCampaignById(params.id);
       setCampaignData(response.data);
+      setActiveImageIndex(0);
     } catch (error) {
       message.error(getApiErrorMessage(error));
     } finally {
       setLoading(false);
     }
-  };
+  }, [params.id]);
 
   useEffect(() => {
     getData();
-  }, [params.id]);
+  }, [getData]);
+
+  const images =
+    campaignData?.images && campaignData.images.length > 0
+      ? campaignData.images
+      : [getCampaignImage(campaignData?.images)];
+
+  const activeImage = images[activeImageIndex] || getCampaignImage(campaignData?.images);
+  const daysLeft = getDaysRemaining(campaignData?.endDate);
+
+  const scrollToDonate = () => {
+    document.getElementById("donate-panel")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  };
 
   return (
-    <div>
-      <Button onClick={() => navigate("/")}>Back To Campaigns</Button>
-      {loading && (
-        <div className="flex justify-center items-center h-96">
-          <Spin />
-        </div>
-      )}
-      {campaignData && (
-        <div className="mt-5">
-          <PageTitle title={campaignData.name} />
+    <div className="flex flex-col gap-6">
+      {/* Top Bar */}
+      <div className="flex items-center justify-between gap-3">
+        <Button
+          type="default"
+          icon={<ArrowLeft size={16} />}
+          onClick={() => navigate("/")}
+        >
+          Back to Campaigns
+        </Button>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 mt-5 gap-5">
-            <div className="col-span-2">
-              <img
-                src={getCampaignImage(campaignData.images)}
-                alt={campaignData.name}
-                className="rounded w-full md:h-[500px] object-cover"
-              />
+        {campaignData && (
+          <Button
+            type="primary"
+            icon={<HeartHandshake size={16} />}
+            onClick={scrollToDonate}
+            className="lg:hidden"
+          >
+            Donate
+          </Button>
+        )}
+      </div>
 
-              <div className="flex gap-5 mt-5">
-                {(campaignData.images || []).map((image, index) => (
-                  <Image
-                    src={image}
-                    key={index}
-                    className="w-24 h-24 rounded"
-                    height={80}
-                    width={100}
-                  />
-                ))}
-              </div>
-
-              <p className="text-sm mt-5">{campaignData.description}</p>
+      {/* Loading Skeleton */}
+      {loading && !campaignData && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="lg:col-span-8 flex flex-col gap-5">
+            <Skeleton.Node
+              active
+              style={{ width: "100%", height: 380, borderRadius: 20 }}
+            />
+            <div className="ef-card p-6">
+              <Skeleton active paragraph={{ rows: 5 }} />
             </div>
-            <div className="col-span-1">
-              <DonationsCard campaignData={campaignData} reloadCampaignData={getData} />
+          </div>
+          <div className="lg:col-span-4">
+            <div className="ef-card p-6">
+              <Skeleton active paragraph={{ rows: 7 }} />
             </div>
           </div>
         </div>
+      )}
+
+      {/* Campaign Content */}
+      {campaignData && (
+        <>
+          {/* Heading Header */}
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-primary-soft text-primary border border-primary/15">
+                <Tag size={12} />
+                {formatCategory(campaignData.category)}
+              </span>
+
+              <span
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
+                  campaignData.isActive
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : "bg-gray-100 text-ink-secondary border-line"
+                }`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    campaignData.isActive ? "bg-emerald-600" : "bg-ink-muted"
+                  }`}
+                />
+                {campaignData.isActive ? "Active Campaign" : "Inactive"}
+              </span>
+
+              {daysLeft !== null && daysLeft >= 0 && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-accent-soft text-accent border border-accent/20">
+                  <CalendarClock size={12} />
+                  {daysLeft === 0 ? "Final day" : `${daysLeft} days left`}
+                </span>
+              )}
+            </div>
+
+            <h1 className="font-display text-3xl sm:text-4xl font-semibold text-ink tracking-tight leading-[1.15]">
+              {campaignData.name}
+            </h1>
+          </div>
+
+          {/* Main Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            {/* Left Column */}
+            <div className="lg:col-span-8 flex flex-col gap-6">
+              {/* Gallery */}
+              <div className="ef-card overflow-hidden">
+                <div className="relative aspect-[16/10] w-full bg-primary-soft overflow-hidden group">
+                  <Image
+                    src={activeImage}
+                    alt={campaignData.name}
+                    width="100%"
+                    height="100%"
+                    className="!w-full !h-full object-cover"
+                    rootClassName="!block !w-full !h-full"
+                    preview={{
+                      mask: (
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
+                          <Expand size={14} />
+                          View full image
+                        </span>
+                      ),
+                    }}
+                  />
+                </div>
+
+                {images.length > 1 && (
+                  <div className="p-3 sm:p-4 bg-surface border-t border-line flex gap-2.5 overflow-x-auto no-scrollbar">
+                    {images.map((img, index) => (
+                      <button
+                        key={`${img}-${index}`}
+                        type="button"
+                        onClick={() => setActiveImageIndex(index)}
+                        className={`relative w-20 h-16 sm:w-24 sm:h-[72px] rounded-xl overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
+                          activeImageIndex === index
+                            ? "border-primary ring-2 ring-primary/20"
+                            : "border-transparent opacity-70 hover:opacity-100"
+                        }`}
+                      >
+                        <img
+                          src={img}
+                          alt={`${campaignData.name} preview ${index + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Meta Strip */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="ef-card p-4 flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
+                    <UserRound size={18} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="ef-section-label">Organizer</p>
+                    <p className="text-sm font-semibold text-ink truncate mt-0.5">
+                      {campaignData.organizer}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="ef-card p-4 flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
+                    <Calendar size={18} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="ef-section-label">Start Date</p>
+                    <p className="text-sm font-semibold text-ink truncate mt-0.5">
+                      {formatShortDate(campaignData.startDate)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="ef-card p-4 flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-accent-soft text-accent flex items-center justify-center shrink-0">
+                    <CalendarClock size={18} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="ef-section-label">End Date</p>
+                    <p className="text-sm font-semibold text-ink truncate mt-0.5">
+                      {formatShortDate(campaignData.endDate)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Campaign Story */}
+              <div className="ef-card p-6 sm:p-7">
+                <h2 className="font-display text-xl font-semibold text-ink mb-3">
+                  About this campaign
+                </h2>
+                <p className="text-sm sm:text-[15px] text-ink-secondary leading-[1.8] whitespace-pre-line">
+                  {campaignData.description}
+                </p>
+              </div>
+
+              {/* Trust Strip */}
+              <div className="ef-card p-5 sm:p-6 bg-primary-soft/45 border-primary/15">
+                <div className="flex items-center gap-2 mb-4">
+                  <ShieldCheck size={18} className="text-primary" />
+                  <h3 className="text-sm font-bold text-ink">
+                    EmpowerFunds Giving Guarantee
+                  </h3>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="flex items-start gap-2.5">
+                    <CheckCircle2
+                      size={16}
+                      className="text-emerald-700 shrink-0 mt-0.5"
+                    />
+                    <p className="text-xs text-ink-secondary leading-relaxed">
+                      Payments are encrypted and processed safely through Stripe.
+                    </p>
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <Sparkles size={16} className="text-primary shrink-0 mt-0.5" />
+                    <p className="text-xs text-ink-secondary leading-relaxed">
+                      Every donation updates campaign progress in real time.
+                    </p>
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <HeartHandshake
+                      size={16}
+                      className="text-accent shrink-0 mt-0.5"
+                    />
+                    <p className="text-xs text-ink-secondary leading-relaxed">
+                      Access full receipts anytime in your personal donations log.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column — Sticky Donation Panel */}
+            <aside id="donate-panel" className="lg:col-span-4 lg:sticky lg:top-24 scroll-mt-24">
+              <DonationsCard
+                campaignData={campaignData}
+                reloadCampaignData={getData}
+              />
+            </aside>
+          </div>
+        </>
       )}
     </div>
   );
