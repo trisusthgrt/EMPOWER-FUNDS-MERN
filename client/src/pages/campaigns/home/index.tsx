@@ -22,6 +22,7 @@ import { getCampaigns } from "../../../api/campaigns.api";
 import { getApiErrorMessage } from "../../../lib/api-error";
 import { getCampaignImage } from "../../../lib/campaign-image";
 import AnimatedNumber from "../../../components/common/animated-number";
+import CampaignMedia from "../../../components/common/campaign-media";
 import {
   formatCategory,
   formatCurrency,
@@ -318,10 +319,9 @@ function Homepage() {
                 >
                   {/* Cover */}
                   <div className="relative aspect-[16/10] w-full overflow-hidden bg-primary-soft">
-                    <img
+                    <CampaignMedia
                       src={getCampaignImage(campaign.images)}
                       alt={campaign.name}
-                      loading="lazy"
                       className="w-full h-full object-cover ef-media-zoom group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-80" />

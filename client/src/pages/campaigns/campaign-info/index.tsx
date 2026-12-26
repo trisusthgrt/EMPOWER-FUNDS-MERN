@@ -15,9 +15,11 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getCampaignById } from "../../../api/campaigns.api";
 import DonationsCard from "../../../components/campaigns/donations-card";
+import CampaignMedia from "../../../components/common/campaign-media";
 import Reveal from "../../../components/common/reveal";
 import { getApiErrorMessage } from "../../../lib/api-error";
 import { getCampaignImage } from "../../../lib/campaign-image";
+import { isVideoUrl } from "../../../lib/media";
 import {
   formatCategory,
   formatShortDate,
@@ -158,23 +160,32 @@ function CampaignInfoPage() {
               {/* Gallery */}
               <div className="ef-card overflow-hidden">
                 <div className="relative aspect-[16/10] w-full bg-primary-soft overflow-hidden group">
-                  <Image
-                    key={activeImage}
-                    src={activeImage}
-                    alt={campaignData.name}
-                    width="100%"
-                    height="100%"
-                    className="!w-full !h-full object-cover ef-fade-in"
-                    rootClassName="!block !w-full !h-full"
-                    preview={{
-                      mask: (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
-                          <Expand size={14} />
-                          View full image
-                        </span>
-                      ),
-                    }}
-                  />
+                  {isVideoUrl(activeImage) ? (
+                    <CampaignMedia
+                      src={activeImage}
+                      alt={campaignData.name}
+                      className="!w-full !h-full object-cover ef-fade-in"
+                      controls
+                    />
+                  ) : (
+                    <Image
+                      key={activeImage}
+                      src={activeImage}
+                      alt={campaignData.name}
+                      width="100%"
+                      height="100%"
+                      className="!w-full !h-full object-cover ef-fade-in"
+                      rootClassName="!block !w-full !h-full"
+                      preview={{
+                        mask: (
+                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
+                            <Expand size={14} />
+                            View full image
+                          </span>
+                        ),
+                      }}
+                    />
+                  )}
                 </div>
 
                 {images.length > 1 && (
@@ -190,7 +201,7 @@ function CampaignInfoPage() {
                             : "border-transparent opacity-70 hover:opacity-100 hover:-translate-y-0.5"
                         }`}
                       >
-                        <img
+                        <CampaignMedia
                           src={img}
                           alt={`${campaignData.name} preview ${index + 1}`}
                           className="w-full h-full object-cover"

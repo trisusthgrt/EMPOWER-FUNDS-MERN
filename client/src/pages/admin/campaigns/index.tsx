@@ -15,6 +15,7 @@ import { useNavigate } from "react-router-dom";
 import { deleteCampaign, getCampaigns } from "../../../api/campaigns.api";
 import PageTitle from "../../../components/common/page-title";
 import AnimatedNumber from "../../../components/common/animated-number";
+import CampaignMedia from "../../../components/common/campaign-media";
 import { getApiErrorMessage } from "../../../lib/api-error";
 import { getCampaignImage } from "../../../lib/campaign-image";
 import {
@@ -90,7 +91,7 @@ function CampaignsPage() {
       key: "name",
       render: (_text, record) => (
         <div className="flex items-center gap-3 min-w-[220px]">
-          <img
+          <CampaignMedia
             src={getCampaignImage(record.images)}
             alt={record.name}
             className="w-12 h-9 rounded-lg object-cover border border-line shrink-0"

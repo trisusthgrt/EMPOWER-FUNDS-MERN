@@ -7,10 +7,12 @@ import {
   getCampaignById,
   updateCampaign,
 } from "../../../../api/campaigns.api";
+import CampaignMedia from "../../../../components/common/campaign-media";
 import PageTitle from "../../../../components/common/page-title";
 import { getApiErrorMessage } from "../../../../lib/api-error";
 import { toDateInputValue } from "../../../../lib/format";
-import { uploadFilesToFirebaseAndReturnUrls } from "../../../../lib/uploads";
+import { isVideoFile } from "../../../../lib/media";
+import { uploadCampaignFilesAndReturnUrls } from "../../../../lib/uploads";
 import { CampaignPayload, CampaignType } from "../../../../types";
 
 const CATEGORY_OPTIONS = [
@@ -45,7 +47,7 @@ function CampaignForm() {
   const onFinish = async (values: CampaignPayload) => {
     try {
       setLoading(true);
-      const newImages = await uploadFilesToFirebaseAndReturnUrls(selectedImageFiles);
+      const newImages = await uploadCampaignFilesAndReturnUrls(selectedImageFiles);
       const payload: CampaignPayload = {
         ...values,
         images: [...uploadedImages, ...newImages],
@@ -239,10 +241,10 @@ function CampaignForm() {
               </div>
               <div>
                 <h2 className="font-display text-lg font-semibold text-ink leading-tight">
-                  Campaign Images
+                  Campaign Photos & Videos
                 </h2>
                 <p className="text-xs text-ink-muted mt-0.5">
-                  Upload high-resolution photos. The first image serves as the cover.
+                  Upload photos or videos for free on this server. The first file is used as the cover.
                 </p>
               </div>
             </div>
@@ -253,7 +255,7 @@ function CampaignForm() {
                   key={`${image}-${index}`}
                   className="group relative w-28 h-28 rounded-xl overflow-hidden border border-line bg-canvas"
                 >
-                  <img
+                  <CampaignMedia
                     src={image}
                     alt={`Campaign media ${index + 1}`}
                     className="w-full h-full object-cover"
@@ -276,7 +278,7 @@ function CampaignForm() {
             <Form.Item name="images" className="ef-upload">
               <Upload
                 listType="picture-card"
-                accept="image/png,image/jpeg,image/webp,image/gif"
+                accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
                 beforeUpload={(file) => {
                   setSelectedImageFiles((prev) => [...prev, file]);
                   return false;
@@ -287,6 +289,8 @@ function CampaignForm() {
                     name: file.name,
                     status: "done",
                     url: previewUrls[index],
+                    type: file.type,
+                    thumbUrl: isVideoFile(file) ? undefined : previewUrls[index],
                   };
                   return uploadFile;
                 })}

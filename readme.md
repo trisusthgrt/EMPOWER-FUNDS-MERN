@@ -30,7 +30,7 @@ This rewrite focused on:
 ### Admins
 
 - Create, edit, and delete campaigns
-- Upload campaign images to Firebase Storage
+- Upload campaign photos and videos to the local API storage
 - View all users, donations, and reports
 - Review donations for a single campaign
 
@@ -107,7 +107,7 @@ EMPOWER-FUNDS-MERN/
 - npm
 - A MongoDB database. This project currently expects a MongoDB Atlas URL.
 - Optional: Stripe test keys for donations
-- Optional: Firebase project for campaign image uploads
+- Campaign photos and videos are stored on the API server in `server/uploads`
 
 ## Startup
 
@@ -215,7 +215,7 @@ npm run lint     # ESLint
 | Variable | Purpose |
 | --- | --- |
 | `VITE_API_BASE_URL` | Leave empty in local dev to use the Vite `/api` proxy. |
-| `VITE_FIREBASE_*` | Firebase Storage config for campaign images. |
+| `VITE_FIREBASE_*` | Optional leftover Firebase keys. Campaign media no longer uses Firebase Storage. |
 | `VITE_STRIPE_PUBLISHABLE_KEY` | Stripe publishable key. Must match the server secret key. |
 
 ## First admin user
@@ -253,6 +253,7 @@ All product routes are under `/api`.
 | `POST` | `/api/campaigns/create` | Admin |
 | `PUT` | `/api/campaigns/update/:id` | Admin |
 | `DELETE` | `/api/campaigns/delete/:id` | Admin |
+| `POST` | `/api/uploads` | Admin |
 | `POST` | `/api/payments/create-payment-intent` | Logged in |
 | `POST` | `/api/donations/create` | Logged in |
 | `GET` | `/api/donations/get-donations-by-user/:id` | Self or admin |
@@ -289,5 +290,5 @@ Confirm the API is running on port `8002` and the client is on port `8001`.
 **Donate button fails**  
 Set matching Stripe keys in `server/.env` and `client/.env`, then restart both apps.
 
-**Image upload fails**  
-Fill in the Firebase values in `client/.env` and restart the client.
+**Photo or video upload fails**  
+Confirm the API is running, you are logged in as admin, images are 5MB or smaller, and videos are 50MB or smaller. Files are saved in `server/uploads`.

@@ -1,33 +1,34 @@
-import { getDownloadURL, getStorage, ref, uploadBytes } from "firebase/storage";
-import firebaseApp from "../config/firebase";
+import { uploadCampaignMedia } from "../api/uploads.api";
+import { isVideoFile } from "./media";
 
-const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
+const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
+const MAX_VIDEO_SIZE_BYTES = 50 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const ALLOWED_VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
 
-const validateImageFile = (file: File) => {
-  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-    throw new Error("Only JPG, PNG, WEBP, and GIF images are allowed");
+const validateMediaFile = (file: File) => {
+  const isImage = ALLOWED_IMAGE_TYPES.includes(file.type);
+  const isVideo = ALLOWED_VIDEO_TYPES.includes(file.type);
+
+  if (!isImage && !isVideo) {
+    throw new Error("Only JPG, PNG, WEBP, GIF, MP4, WEBM, and MOV files are allowed");
   }
 
-  if (file.size > MAX_FILE_SIZE_BYTES) {
+  if (isImage && file.size > MAX_IMAGE_SIZE_BYTES) {
     throw new Error("Each image must be 5MB or smaller");
+  }
+
+  if (isVideoFile(file) && file.size > MAX_VIDEO_SIZE_BYTES) {
+    throw new Error("Each video must be 50MB or smaller");
   }
 };
 
-export const uploadFilesToFirebaseAndReturnUrls = async (files: File[]) => {
+export const uploadCampaignFilesAndReturnUrls = async (files: File[]) => {
   if (!files.length) {
     return [];
   }
 
-  const storage = getStorage(firebaseApp);
-  const uploadedRefs = await Promise.all(
-    files.map((file) => {
-      validateImageFile(file);
-      const uniqueName = `${Date.now()}-${crypto.randomUUID()}-${file.name}`;
-      const fileRef = ref(storage, `images/${uniqueName}`);
-      return uploadBytes(fileRef, file);
-    })
-  );
-
-  return Promise.all(uploadedRefs.map((uploaded) => getDownloadURL(uploaded.ref)));
+  files.forEach(validateMediaFile);
+  const response = await uploadCampaignMedia(files);
+  return response.data.urls;
 };
