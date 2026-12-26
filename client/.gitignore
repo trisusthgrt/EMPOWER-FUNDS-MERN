@@ -1,3 +1,16 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Vite cache
+.vite/
+
+# Environment secrets
 .env
-node_modules
-dist
+.env.*
+!.env.example
+
+# Logs
+*.log

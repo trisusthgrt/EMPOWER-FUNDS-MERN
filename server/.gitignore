@@ -1,4 +1,14 @@
+# Dependencies
+node_modules/
+
+# Environment secrets
 .env
-node_modules
+.env.*
+!.env.example
+
+# Local uploads
 uploads/*
 !uploads/.gitkeep
+
+# Logs
+*.log

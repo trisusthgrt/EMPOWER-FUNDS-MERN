@@ -244,7 +244,7 @@ function CampaignForm() {
                   Campaign Photos & Videos
                 </h2>
                 <p className="text-xs text-ink-muted mt-0.5">
-                  Upload photos or videos for free on this server. The first file is used as the cover.
+                  Upload photos or videos for the campaign. The first file is used as the cover.
                 </p>
               </div>
             </div>

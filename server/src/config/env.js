@@ -21,5 +21,8 @@ export const env = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "24h",
   stripeSecretKey: process.env.STRIPE_SECRET_KEY || "",
   clientOrigin: process.env.CLIENT_ORIGIN || "http://localhost:8001",
+  cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME || "",
+  cloudinaryApiKey: process.env.CLOUDINARY_API_KEY || "",
+  cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET || "",
   isProduction: process.env.NODE_ENV === "production",
 };
