@@ -1,10 +1,13 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export const UPLOADS_DIR = path.resolve(__dirname, "../../uploads");
+export const UPLOADS_DIR = process.env.VERCEL
+  ? path.join(os.tmpdir(), "empowerfunds-uploads")
+  : path.resolve(__dirname, "../../uploads");
 export const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 export const MAX_VIDEO_SIZE_BYTES = 50 * 1024 * 1024;
 export const MAX_UPLOAD_FILES = 8;

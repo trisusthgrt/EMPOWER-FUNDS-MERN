@@ -27,4 +27,8 @@ const start = async () => {
   process.on("SIGTERM", () => shutdown("SIGTERM"));
 };
 
-start();
+if (!process.env.VERCEL) {
+  start();
+}
+
+export default app;

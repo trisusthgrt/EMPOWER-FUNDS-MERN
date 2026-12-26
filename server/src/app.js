@@ -3,6 +3,7 @@ import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 import { corsOptions } from "./config/cors.js";
+import { connectDb } from "./config/db.js";
 import { UPLOADS_DIR, ensureUploadsDir } from "./config/uploads.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import campaignRoutes from "./routes/campaigns.routes.js";
@@ -24,6 +25,14 @@ app.use(
 app.use(cors(corsOptions));
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
+app.use(async (_req, _res, next) => {
+  try {
+    await connectDb();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
 app.use("/uploads", express.static(UPLOADS_DIR));
 
 app.get("/health", (_req, res) => {

@@ -217,7 +217,7 @@ npm run lint     # ESLint
 
 | Variable | Purpose |
 | --- | --- |
-| `VITE_API_BASE_URL` | Leave empty in local dev to use the Vite `/api` proxy. |
+| `VITE_API_BASE_URL` | Leave empty. Locally the Vite `/api` proxy is used. On Vercel the browser calls the same-origin `/api` routes. |
 | `VITE_FIREBASE_*` | Optional leftover Firebase keys. Campaign media no longer uses Firebase Storage. |
 | `VITE_STRIPE_PUBLISHABLE_KEY` | Stripe publishable key. Required only when the server has a Stripe secret key. |
 
