@@ -18,6 +18,7 @@ import { stripePromise } from "../../config/stripe";
 import { getApiErrorMessage } from "../../lib/api-error";
 import { formatCurrency, getProgressPercent } from "../../lib/format";
 import { CampaignType } from "../../types";
+import AnimatedNumber from "../common/animated-number";
 import CheckoutForm from "../payments/checkout-form";
 
 const PRESET_AMOUNTS = [10, 25, 50, 100, 250];
@@ -74,7 +75,10 @@ function DonationsCard({
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="font-display text-3xl font-semibold text-ink tabular-nums leading-none">
-              {formatCurrency(campaignData.collectedAmount)}
+              <AnimatedNumber
+                value={campaignData.collectedAmount}
+                formatter={(v) => formatCurrency(Math.round(v))}
+              />
             </p>
             <p className="text-xs text-ink-secondary mt-1.5 tabular-nums">
               raised of{" "}
@@ -92,7 +96,11 @@ function DonationsCard({
             }`}
           >
             {isFunded && <CheckCircle2 size={13} />}
-            {percent}%
+            <AnimatedNumber
+              value={percent}
+              duration={750}
+              formatter={(v) => `${Number(v.toFixed(1))}%`}
+            />
           </span>
         </div>
 
@@ -126,9 +134,9 @@ function DonationsCard({
                   type="button"
                   disabled={!campaignData.isActive}
                   onClick={() => setAmount(preset)}
-                  className={`py-2 rounded-xl text-xs font-bold tabular-nums border transition-all duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                  className={`py-2 rounded-xl text-xs font-bold tabular-nums border transition-all duration-150 cursor-pointer active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed ${
                     selected
-                      ? "bg-primary text-white border-primary shadow-sm"
+                      ? "bg-primary text-white border-primary shadow-sm -translate-y-px"
                       : "bg-canvas/70 text-ink border-line hover:border-primary/40 hover:bg-primary-soft/50"
                   }`}
                 >
@@ -178,7 +186,7 @@ function DonationsCard({
           onClick={getClientSecretToken}
           loading={loading}
           disabled={!campaignData.isActive}
-          className="mt-1"
+          className="mt-1 ef-btn-shine"
         >
           {campaignData.isActive
             ? `Donate ${formatCurrency(amount || 0)}`

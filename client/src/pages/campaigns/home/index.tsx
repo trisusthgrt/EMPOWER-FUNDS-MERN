@@ -21,6 +21,7 @@ import { useNavigate } from "react-router-dom";
 import { getCampaigns } from "../../../api/campaigns.api";
 import { getApiErrorMessage } from "../../../lib/api-error";
 import { getCampaignImage } from "../../../lib/campaign-image";
+import AnimatedNumber from "../../../components/common/animated-number";
 import {
   formatCategory,
   formatCurrency,
@@ -43,18 +44,18 @@ type SortOption = "newest" | "most-funded" | "closest-goal";
 
 function CampaignCardSkeleton() {
   return (
-    <div className="ef-card overflow-hidden animate-pulse">
-      <div className="aspect-[16/10] bg-line/60" />
+    <div className="ef-card overflow-hidden">
+      <div className="aspect-[16/10] ef-shimmer" />
       <div className="p-5 flex flex-col gap-3">
-        <div className="h-3 w-24 bg-line/70 rounded-full" />
-        <div className="h-5 w-4/5 bg-line/80 rounded-lg" />
-        <div className="h-3.5 w-full bg-line/60 rounded-full" />
-        <div className="h-3.5 w-2/3 bg-line/60 rounded-full" />
+        <div className="h-3 w-24 ef-shimmer rounded-full" />
+        <div className="h-5 w-4/5 ef-shimmer rounded-lg" />
+        <div className="h-3.5 w-full ef-shimmer rounded-full" />
+        <div className="h-3.5 w-2/3 ef-shimmer rounded-full" />
         <div className="pt-3 mt-1 border-t border-line/60 flex flex-col gap-2">
-          <div className="h-2 w-full bg-line/70 rounded-full" />
+          <div className="h-2 w-full ef-shimmer rounded-full" />
           <div className="flex justify-between">
-            <div className="h-3.5 w-20 bg-line/70 rounded-full" />
-            <div className="h-3.5 w-16 bg-line/60 rounded-full" />
+            <div className="h-3.5 w-20 ef-shimmer rounded-full" />
+            <div className="h-3.5 w-16 ef-shimmer rounded-full" />
           </div>
         </div>
       </div>
@@ -138,10 +139,17 @@ function Homepage() {
       <section className="relative overflow-hidden rounded-3xl bg-primary text-white p-6 sm:p-9 lg:p-11 shadow-card">
         <div className="ef-grid-pattern absolute inset-0 opacity-50 pointer-events-none" />
         <div
-          className="absolute -top-24 -right-24 w-80 h-80 rounded-full pointer-events-none"
+          className="absolute -top-24 -right-24 w-80 h-80 rounded-full pointer-events-none ef-float-orb-1"
           style={{
             background:
-              "radial-gradient(circle, rgba(212, 101, 62, 0.34) 0%, rgba(212, 101, 62, 0) 70%)",
+              "radial-gradient(circle, rgba(212, 101, 62, 0.36) 0%, rgba(212, 101, 62, 0) 70%)",
+          }}
+        />
+        <div
+          className="absolute -bottom-28 -left-16 w-72 h-72 rounded-full pointer-events-none ef-float-orb-2"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0) 70%)",
           }}
         />
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
@@ -160,31 +168,45 @@ function Homepage() {
           </div>
 
           <div className="lg:col-span-5 grid grid-cols-3 gap-3 sm:gap-4">
-            <div className="rounded-2xl bg-white/[0.08] border border-white/15 backdrop-blur-sm p-3.5 sm:p-4">
+            <div className="rounded-2xl bg-white/[0.08] border border-white/15 backdrop-blur-sm p-3.5 sm:p-4 transition-all duration-300 hover:bg-white/[0.13] hover:-translate-y-0.5">
               <div className="flex items-center gap-1.5 text-white/65 text-[11px] font-medium">
                 <HeartHandshake size={13} className="text-[#F29F7E]" />
                 <span className="truncate">Active</span>
               </div>
               <p className="font-display text-xl sm:text-2xl font-semibold text-white mt-1.5 tabular-nums">
-                {loading ? "—" : summary.count}
+                {loading ? "—" : <AnimatedNumber value={summary.count} />}
               </p>
             </div>
-            <div className="rounded-2xl bg-white/[0.08] border border-white/15 backdrop-blur-sm p-3.5 sm:p-4">
+            <div className="rounded-2xl bg-white/[0.08] border border-white/15 backdrop-blur-sm p-3.5 sm:p-4 transition-all duration-300 hover:bg-white/[0.13] hover:-translate-y-0.5">
               <div className="flex items-center gap-1.5 text-white/65 text-[11px] font-medium">
                 <TrendingUp size={13} className="text-[#F29F7E]" />
                 <span className="truncate">Raised</span>
               </div>
               <p className="font-display text-lg sm:text-2xl font-semibold text-white mt-1.5 tabular-nums truncate">
-                {loading ? "—" : formatCurrency(summary.totalRaised)}
+                {loading ? (
+                  "—"
+                ) : (
+                  <AnimatedNumber
+                    value={summary.totalRaised}
+                    formatter={(v) => formatCurrency(Math.round(v))}
+                  />
+                )}
               </p>
             </div>
-            <div className="rounded-2xl bg-white/[0.08] border border-white/15 backdrop-blur-sm p-3.5 sm:p-4">
+            <div className="rounded-2xl bg-white/[0.08] border border-white/15 backdrop-blur-sm p-3.5 sm:p-4 transition-all duration-300 hover:bg-white/[0.13] hover:-translate-y-0.5">
               <div className="flex items-center gap-1.5 text-white/65 text-[11px] font-medium">
                 <Sparkles size={13} className="text-[#F29F7E]" />
                 <span className="truncate">Funded</span>
               </div>
               <p className="font-display text-xl sm:text-2xl font-semibold text-white mt-1.5 tabular-nums">
-                {loading ? "—" : `${Math.round(summary.overallPercent)}%`}
+                {loading ? (
+                  "—"
+                ) : (
+                  <AnimatedNumber
+                    value={Math.round(summary.overallPercent)}
+                    formatter={(v) => `${Math.round(v)}%`}
+                  />
+                )}
               </p>
             </div>
           </div>
@@ -234,10 +256,10 @@ function Homepage() {
                 key={cat.key}
                 type="button"
                 onClick={() => setSelectedCategory(cat.key)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap border transition-all duration-200 cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap border transition-all duration-200 cursor-pointer active:scale-95 ${
                   active
-                    ? "bg-primary text-white border-primary shadow-sm"
-                    : "bg-surface text-ink-secondary border-line hover:border-primary/35 hover:text-ink"
+                    ? "bg-primary text-white border-primary shadow-sm -translate-y-px"
+                    : "bg-surface text-ink-secondary border-line hover:border-primary/35 hover:text-ink hover:-translate-y-px"
                 }`}
               >
                 {cat.icon}
@@ -279,7 +301,7 @@ function Homepage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
-            {filteredCampaigns.map((campaign) => {
+            {filteredCampaigns.map((campaign, index) => {
               const percent = getProgressPercent(
                 campaign.collectedAmount,
                 campaign.targetAmount
@@ -289,9 +311,10 @@ function Homepage() {
 
               return (
                 <article
-                  key={campaign._id}
+                  key={`${campaign._id}-${selectedCategory}-${sortBy}`}
+                  style={{ ["--stagger-index" as string]: Math.min(index, 12) }}
                   onClick={() => navigate(`/campaign/${campaign._id}`)}
-                  className="ef-card-interactive group overflow-hidden flex flex-col cursor-pointer"
+                  className="ef-card-interactive ef-stagger-item group overflow-hidden flex flex-col cursor-pointer"
                 >
                   {/* Cover */}
                   <div className="relative aspect-[16/10] w-full overflow-hidden bg-primary-soft">
@@ -299,12 +322,13 @@ function Homepage() {
                       src={getCampaignImage(campaign.images)}
                       alt={campaign.name}
                       loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                      className="w-full h-full object-cover ef-media-zoom group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-60" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-80" />
 
                     {/* Category Badge */}
-                    <span className="absolute top-3 left-3 inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-surface/95 text-ink backdrop-blur-sm shadow-sm">
+                    <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-surface/95 text-ink backdrop-blur-sm shadow-sm">
+                      <span className="ef-live-dot" />
                       {formatCategory(campaign.category)}
                     </span>
 
@@ -371,7 +395,10 @@ function Homepage() {
                           ) : (
                             <>
                               Support
-                              <ArrowUpRight size={13} />
+                              <ArrowUpRight
+                                size={13}
+                                className="transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                              />
                             </>
                           )}
                         </span>

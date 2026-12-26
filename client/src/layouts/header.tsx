@@ -12,7 +12,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import BrandMark from "../components/common/brand-mark";
 import { clearToken } from "../lib/cookies";
@@ -31,6 +31,14 @@ function Header() {
   const navigate = useNavigate();
   const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const onLogout = () => {
     setDrawerOpen(false);
@@ -141,10 +149,16 @@ function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full bg-surface/90 backdrop-blur-md border-b border-line/80">
+      <header
+        className={`sticky top-0 z-40 w-full backdrop-blur-md border-b transition-all duration-300 ${
+          scrolled
+            ? "bg-surface/95 border-line shadow-[0_6px_24px_rgba(15,61,62,0.06)]"
+            : "bg-surface/85 border-line/70"
+        }`}
+      >
         <div className="ef-page-container h-16 flex items-center justify-between gap-4">
           {/* Brand */}
-          <Link to="/" className="shrink-0 focus:outline-none">
+          <Link to="/" className="shrink-0 focus:outline-none group">
             <BrandMark variant="dark" size="md" />
           </Link>
 

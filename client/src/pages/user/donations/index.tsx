@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getDonationsByUser } from "../../../api/donations.api";
 import PageTitle from "../../../components/common/page-title";
+import AnimatedNumber from "../../../components/common/animated-number";
 import { getApiErrorMessage } from "../../../lib/api-error";
 import { formatCurrency, formatDateTime } from "../../../lib/format";
 import useAuthStore from "../../../store/auth.store";
@@ -110,25 +111,28 @@ function DonationsPage() {
 
       {/* Quick Totals */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="ef-card p-5 flex items-center gap-4">
-          <div className="w-11 h-11 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
+        <div className="ef-card group p-5 flex items-center gap-4 hover:border-primary/25 hover:-translate-y-0.5 ef-stagger-item" style={{ ["--stagger-index" as string]: 1 }}>
+          <div className="w-11 h-11 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0 ef-icon-pop">
             <ReceiptText size={20} />
           </div>
           <div>
             <p className="ef-section-label">Total Contributions</p>
             <p className="font-display text-2xl font-semibold text-ink tabular-nums mt-0.5">
-              {donations.length}
+              <AnimatedNumber value={donations.length} />
             </p>
           </div>
         </div>
-        <div className="ef-card p-5 flex items-center gap-4">
-          <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
+        <div className="ef-card group p-5 flex items-center gap-4 hover:border-emerald-300 hover:-translate-y-0.5 ef-stagger-item" style={{ ["--stagger-index" as string]: 2 }}>
+          <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0 ef-icon-pop">
             <HandCoins size={20} />
           </div>
           <div>
             <p className="ef-section-label">Total Contributed</p>
             <p className="font-display text-2xl font-semibold text-ink tabular-nums mt-0.5">
-              {formatCurrency(totalGiven)}
+              <AnimatedNumber
+                value={totalGiven}
+                formatter={(v) => formatCurrency(Math.round(v))}
+              />
             </p>
           </div>
         </div>

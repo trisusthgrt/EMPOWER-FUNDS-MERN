@@ -25,45 +25,55 @@ function WelcomeContent() {
       {/* Decorative layers */}
       <div className="ef-grid-pattern absolute inset-0 opacity-60 pointer-events-none" />
       <div
-        className="absolute -top-28 -right-24 w-96 h-96 rounded-full pointer-events-none"
+        className="absolute -top-28 -right-24 w-96 h-96 rounded-full pointer-events-none ef-float-orb-1"
         style={{
           background:
-            "radial-gradient(circle, rgba(212, 101, 62, 0.28) 0%, rgba(212, 101, 62, 0) 70%)",
+            "radial-gradient(circle, rgba(212, 101, 62, 0.3) 0%, rgba(212, 101, 62, 0) 70%)",
         }}
       />
       <div
-        className="absolute -bottom-32 -left-24 w-[420px] h-[420px] rounded-full pointer-events-none"
+        className="absolute -bottom-32 -left-24 w-[420px] h-[420px] rounded-full pointer-events-none ef-float-orb-2"
         style={{
           background:
-            "radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 70%)",
+            "radial-gradient(circle, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 70%)",
         }}
       />
 
       {/* Top Brand */}
-      <div className="relative z-10 shrink-0">
+      <div className="relative z-10 shrink-0 ef-fade-up" style={{ animationDelay: "40ms" }}>
         <BrandMark variant="light" size="md" />
       </div>
 
       {/* Main Message */}
       <div className="relative z-10 my-4 xl:my-6 max-w-lg">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F29F7E] mb-3">
+        <p
+          className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F29F7E] mb-3 ef-fade-up"
+          style={{ animationDelay: "120ms" }}
+        >
           Collective Generosity Platform
         </p>
-        <h2 className="font-display text-3xl xl:text-[42px] font-semibold leading-[1.12] tracking-tight text-white">
+        <h2
+          className="font-display text-3xl xl:text-[42px] font-semibold leading-[1.12] tracking-tight text-white ef-fade-up"
+          style={{ animationDelay: "190ms" }}
+        >
           Small acts of giving create lasting change.
         </h2>
-        <p className="text-sm text-white/75 mt-3.5 leading-relaxed">
+        <p
+          className="text-sm text-white/75 mt-3.5 leading-relaxed ef-fade-up"
+          style={{ animationDelay: "260ms" }}
+        >
           Discover vetted campaigns, track every dollar raised in real time, and
           build a measurable legacy of impact alongside a caring global community.
         </p>
 
         <div className="mt-6 flex flex-col gap-3">
-          {highlights.map((item) => (
+          {highlights.map((item, index) => (
             <div
               key={item.title}
-              className="flex items-start gap-3 p-3 rounded-xl bg-white/[0.06] border border-white/10 backdrop-blur-sm"
+              style={{ ["--stagger-index" as string]: index + 5 }}
+              className="group flex items-start gap-3 p-3 rounded-xl bg-white/[0.06] border border-white/10 backdrop-blur-sm ef-stagger-item transition-all duration-300 hover:bg-white/[0.11] hover:border-white/25 hover:translate-x-1"
             >
-              <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0 mt-0.5 ef-icon-pop">
                 {item.icon}
               </div>
               <div>
@@ -80,7 +90,10 @@ function WelcomeContent() {
       </div>
 
       {/* Bottom Quote */}
-      <div className="relative z-10 border-t border-white/15 pt-4 max-w-lg shrink-0">
+      <div
+        className="relative z-10 border-t border-white/15 pt-4 max-w-lg shrink-0 ef-fade-up"
+        style={{ animationDelay: "520ms" }}
+      >
         <div className="flex items-start gap-2.5">
           <Quote size={16} className="text-[#F29F7E] shrink-0 mt-0.5" />
           <div>

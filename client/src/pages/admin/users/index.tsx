@@ -4,6 +4,7 @@ import { CheckCircle2, Search, ShieldCheck, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { getAllUsers } from "../../../api/auth.api";
 import PageTitle from "../../../components/common/page-title";
+import AnimatedNumber from "../../../components/common/animated-number";
 import { getApiErrorMessage } from "../../../lib/api-error";
 import { formatDateTime, getInitials } from "../../../lib/format";
 import { UserType } from "../../../types";
@@ -132,36 +133,36 @@ function UsersList() {
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="ef-card p-5 flex items-center gap-4">
-          <div className="w-11 h-11 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
+        <div className="ef-card group p-5 flex items-center gap-4 hover:border-primary/25 hover:-translate-y-0.5 ef-stagger-item" style={{ ["--stagger-index" as string]: 1 }}>
+          <div className="w-11 h-11 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0 ef-icon-pop">
             <Users size={20} />
           </div>
           <div>
             <p className="ef-section-label">Total Members</p>
             <p className="font-display text-2xl font-semibold text-ink tabular-nums mt-0.5">
-              {users.length}
+              <AnimatedNumber value={users.length} />
             </p>
           </div>
         </div>
-        <div className="ef-card p-5 flex items-center gap-4">
-          <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
+        <div className="ef-card group p-5 flex items-center gap-4 hover:border-emerald-300 hover:-translate-y-0.5 ef-stagger-item" style={{ ["--stagger-index" as string]: 2 }}>
+          <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0 ef-icon-pop">
             <CheckCircle2 size={20} />
           </div>
           <div>
             <p className="ef-section-label">Active Accounts</p>
             <p className="font-display text-2xl font-semibold text-ink tabular-nums mt-0.5">
-              {activeCount}
+              <AnimatedNumber value={activeCount} />
             </p>
           </div>
         </div>
-        <div className="ef-card p-5 flex items-center gap-4">
-          <div className="w-11 h-11 rounded-xl bg-accent-soft text-accent border border-accent/20 flex items-center justify-center shrink-0">
+        <div className="ef-card group p-5 flex items-center gap-4 hover:border-accent/30 hover:-translate-y-0.5 ef-stagger-item" style={{ ["--stagger-index" as string]: 3 }}>
+          <div className="w-11 h-11 rounded-xl bg-accent-soft text-accent border border-accent/20 flex items-center justify-center shrink-0 ef-icon-pop">
             <ShieldCheck size={20} />
           </div>
           <div>
             <p className="ef-section-label">Administrators</p>
             <p className="font-display text-2xl font-semibold text-ink tabular-nums mt-0.5">
-              {adminCount}
+              <AnimatedNumber value={adminCount} />
             </p>
           </div>
         </div>

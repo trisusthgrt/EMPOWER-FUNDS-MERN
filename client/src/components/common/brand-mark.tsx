@@ -24,7 +24,7 @@ function BrandMark({
   return (
     <div className="inline-flex items-center gap-2.5 select-none">
       <div
-        className={`${iconBox} flex items-center justify-center shrink-0 transition-transform duration-200 ${
+        className={`${iconBox} flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3 ${
           variant === "light"
             ? "bg-white/15 border border-white/20 text-white"
             : "bg-primary text-white shadow-sm"

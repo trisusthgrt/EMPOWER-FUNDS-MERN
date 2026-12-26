@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -21,11 +26,13 @@
 
 @layer components {
   .ef-card {
-    @apply bg-surface border border-line rounded-2xl shadow-card;
+    @apply bg-surface border border-line rounded-2xl shadow-card transition-all duration-300;
+    transition-timing-function: var(--ease-out-expo);
   }
 
   .ef-card-interactive {
-    @apply bg-surface border border-line rounded-2xl shadow-card transition-all duration-300 ease-out hover:border-primary/25 hover:shadow-card-hover hover:-translate-y-0.5;
+    @apply bg-surface border border-line rounded-2xl shadow-card transition-all duration-300 hover:border-primary/30 hover:shadow-card-hover hover:-translate-y-1 active:translate-y-0 active:scale-[0.99];
+    transition-timing-function: var(--ease-out-expo);
   }
 
   .ef-page-container {
@@ -35,6 +42,229 @@
   .ef-section-label {
     @apply text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted;
   }
+}
+
+/* ==========================================================================
+   Motion & Micro-interaction System (GPU-accelerated)
+   ========================================================================== */
+
+@keyframes ef-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ef-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ef-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ef-float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-14px, 18px, 0) scale(1.06);
+  }
+}
+
+@keyframes ef-float-delayed {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(16px, -16px, 0) scale(1.05);
+  }
+}
+
+@keyframes ef-compass-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(6deg);
+  }
+}
+
+@keyframes ef-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes ef-ping-soft {
+  0% {
+    transform: scale(1);
+    opacity: 0.75;
+  }
+  75%,
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes ef-progress-sheen {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+.ef-page-enter {
+  animation: ef-fade-up 0.45s var(--ease-out-expo) both;
+}
+
+.ef-fade-in {
+  animation: ef-fade-in 0.35s ease-out both;
+}
+
+.ef-fade-up {
+  animation: ef-fade-up 0.55s var(--ease-out-expo) both;
+}
+
+.ef-scale-in {
+  animation: ef-scale-in 0.45s var(--ease-out-expo) both;
+}
+
+.ef-stagger-item {
+  animation: ef-fade-up 0.55s var(--ease-out-expo) both;
+  animation-delay: calc(var(--stagger-index, 0) * 55ms);
+}
+
+.ef-float-orb-1 {
+  animation: ef-float-slow 12s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ef-float-orb-2 {
+  animation: ef-float-delayed 15s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ef-compass-float {
+  animation: ef-compass-float 4.5s ease-in-out infinite;
+}
+
+.ef-shimmer {
+  background: linear-gradient(90deg, #edeae2 25%, #f7f5ef 50%, #edeae2 75%);
+  background-size: 200% 100%;
+  animation: ef-shimmer 1.6s ease-in-out infinite;
+}
+
+/* Live pulsing status dot */
+.ef-live-dot {
+  position: relative;
+  display: inline-flex;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background-color: #16a34a;
+}
+
+.ef-live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background-color: #22c55e;
+  animation: ef-ping-soft 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Button hover shine sweep */
+.ef-btn-shine {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s var(--ease-spring), box-shadow 0.25s ease !important;
+}
+
+.ef-btn-shine::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  pointer-events: none;
+  transition: left 0.65s var(--ease-out-expo);
+}
+
+.ef-btn-shine:hover:not(:disabled)::after {
+  left: 130%;
+}
+
+.ef-btn-shine:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Subtle glossy sheen traveling across Ant Design progress bar */
+.ant-progress-bg {
+  position: relative;
+  overflow: hidden;
+  transition: width 0.8s var(--ease-out-expo) !important;
+}
+
+.ant-progress-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+  animation: ef-progress-sheen 2.8s ease-in-out infinite;
+}
+
+/* Smooth image hover zoom helper */
+.ef-media-zoom {
+  transition: transform 0.65s var(--ease-out-expo);
+  will-change: transform;
+}
+
+/* Tactile icon lift inside cards */
+.ef-icon-pop {
+  transition: transform 0.3s var(--ease-spring), background-color 0.25s ease;
+}
+
+.group:hover .ef-icon-pop {
+  transform: scale(1.08) rotate(-3deg);
 }
 
 /* Scrollbar utilities for horizontal category pills on mobile */
@@ -60,6 +290,7 @@
 .ant-form-item-explain-error {
   font-size: 0.75rem !important;
   margin-top: 4px !important;
+  animation: ef-fade-up 0.2s ease-out both;
 }
 
 .ef-table .ant-table {
@@ -83,6 +314,7 @@
   border-bottom: 1px solid #f0eee7 !important;
   padding: 14px 16px !important;
   color: #14211e;
+  transition: background-color 0.18s ease !important;
 }
 
 .ef-table .ant-table-tbody > tr:hover > td {
@@ -142,12 +374,13 @@
   border-radius: 14px !important;
   border: 1.5px dashed #cfcbc0 !important;
   background: #faf9f5 !important;
-  transition: border-color 0.2s ease, background-color 0.2s ease !important;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease !important;
 }
 
 .ef-upload .ant-upload-select:hover {
   border-color: #0f3d3e !important;
   background: #e9f1f0 !important;
+  transform: translateY(-2px);
 }
 
 .ef-upload .ant-upload-list-item-container .ant-upload-list-item {
@@ -169,5 +402,17 @@
   .ef-table .ant-table-thead > tr > th,
   .ef-table .ant-table-tbody > tr > td {
     padding: 12px 12px !important;
+  }
+}
+
+/* Respect OS reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

@@ -1,19 +1,26 @@
 import { Mail, ShieldCheck } from "lucide-react";
-import { Link, Outlet } from "react-router-dom";
+import { Link, Outlet, useLocation } from "react-router-dom";
 import BrandMark from "../components/common/brand-mark";
+import ScrollProgress from "../components/common/scroll-progress";
 import Header from "./header";
 
 function PrivateLayout() {
+  const location = useLocation();
+
   return (
     <div className="min-h-screen flex flex-col bg-canvas text-ink">
+      <ScrollProgress />
       <Header />
-      <main className="flex-1 ef-page-container py-6 sm:py-8 lg:py-10">
+      <main
+        key={location.pathname}
+        className="flex-1 ef-page-container py-6 sm:py-8 lg:py-10 ef-page-enter"
+      >
         <Outlet />
       </main>
       <footer className="border-t border-line bg-surface/70 mt-10">
         <div className="ef-page-container py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
-            <Link to="/">
+            <Link to="/" className="group">
               <BrandMark variant="dark" size="sm" />
             </Link>
             <span className="hidden sm:inline text-line-strong">|</span>

@@ -45,7 +45,7 @@ function RegisterPage() {
         </div>
 
         <div className="flex-1 flex items-center justify-center px-5 py-6 sm:px-8 lg:py-4">
-          <div className="w-full max-w-[400px]">
+          <div className="w-full max-w-[400px] ef-scale-in">
             <div className="mb-4">
               <p className="ef-section-label text-accent mb-1">Get Started</p>
               <h1 className="font-display text-2xl sm:text-3xl font-semibold text-ink tracking-tight leading-tight">
@@ -113,7 +113,7 @@ function RegisterPage() {
                   icon={!loading ? <ArrowRight size={16} /> : undefined}
                   iconPosition="end"
                   block
-                  className="mt-1.5"
+                  className="mt-1.5 ef-btn-shine"
                 >
                   Create Account
                 </Button>

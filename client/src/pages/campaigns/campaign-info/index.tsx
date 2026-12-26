@@ -15,6 +15,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getCampaignById } from "../../../api/campaigns.api";
 import DonationsCard from "../../../components/campaigns/donations-card";
+import Reveal from "../../../components/common/reveal";
 import { getApiErrorMessage } from "../../../lib/api-error";
 import { getCampaignImage } from "../../../lib/campaign-image";
 import {
@@ -129,11 +130,11 @@ function CampaignInfoPage() {
                     : "bg-gray-100 text-ink-secondary border-line"
                 }`}
               >
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    campaignData.isActive ? "bg-emerald-600" : "bg-ink-muted"
-                  }`}
-                />
+                {campaignData.isActive ? (
+                  <span className="ef-live-dot" />
+                ) : (
+                  <span className="w-1.5 h-1.5 rounded-full bg-ink-muted" />
+                )}
                 {campaignData.isActive ? "Active Campaign" : "Inactive"}
               </span>
 
@@ -158,11 +159,12 @@ function CampaignInfoPage() {
               <div className="ef-card overflow-hidden">
                 <div className="relative aspect-[16/10] w-full bg-primary-soft overflow-hidden group">
                   <Image
+                    key={activeImage}
                     src={activeImage}
                     alt={campaignData.name}
                     width="100%"
                     height="100%"
-                    className="!w-full !h-full object-cover"
+                    className="!w-full !h-full object-cover ef-fade-in"
                     rootClassName="!block !w-full !h-full"
                     preview={{
                       mask: (
@@ -182,10 +184,10 @@ function CampaignInfoPage() {
                         key={`${img}-${index}`}
                         type="button"
                         onClick={() => setActiveImageIndex(index)}
-                        className={`relative w-20 h-16 sm:w-24 sm:h-[72px] rounded-xl overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${
+                        className={`relative w-20 h-16 sm:w-24 sm:h-[72px] rounded-xl overflow-hidden shrink-0 border-2 transition-all duration-200 cursor-pointer active:scale-95 ${
                           activeImageIndex === index
-                            ? "border-primary ring-2 ring-primary/20"
-                            : "border-transparent opacity-70 hover:opacity-100"
+                            ? "border-primary ring-2 ring-primary/20 scale-[1.02]"
+                            : "border-transparent opacity-70 hover:opacity-100 hover:-translate-y-0.5"
                         }`}
                       >
                         <img
@@ -200,6 +202,7 @@ function CampaignInfoPage() {
               </div>
 
               {/* Meta Strip */}
+              <Reveal delay={60}>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="ef-card p-4 flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-primary-soft text-primary flex items-center justify-center shrink-0">
@@ -237,8 +240,10 @@ function CampaignInfoPage() {
                   </div>
                 </div>
               </div>
+              </Reveal>
 
               {/* Campaign Story */}
+              <Reveal delay={120}>
               <div className="ef-card p-6 sm:p-7">
                 <h2 className="font-display text-xl font-semibold text-ink mb-3">
                   About this campaign
@@ -247,8 +252,10 @@ function CampaignInfoPage() {
                   {campaignData.description}
                 </p>
               </div>
+              </Reveal>
 
               {/* Trust Strip */}
+              <Reveal delay={160}>
               <div className="ef-card p-5 sm:p-6 bg-primary-soft/45 border-primary/15">
                 <div className="flex items-center gap-2 mb-4">
                   <ShieldCheck size={18} className="text-primary" />
@@ -283,10 +290,15 @@ function CampaignInfoPage() {
                   </div>
                 </div>
               </div>
+              </Reveal>
             </div>
 
             {/* Right Column — Sticky Donation Panel */}
-            <aside id="donate-panel" className="lg:col-span-4 lg:sticky lg:top-24 scroll-mt-24">
+            <aside
+              id="donate-panel"
+              className="lg:col-span-4 lg:sticky lg:top-24 scroll-mt-24 ef-fade-up"
+              style={{ animationDelay: "120ms" }}
+            >
               <DonationsCard
                 campaignData={campaignData}
                 reloadCampaignData={getData}

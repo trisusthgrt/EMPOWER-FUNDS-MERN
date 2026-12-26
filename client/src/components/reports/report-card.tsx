@@ -1,5 +1,6 @@
 import React from "react";
 import { formatCurrency } from "../../lib/format";
+import AnimatedNumber from "../common/animated-number";
 
 function ReportCard({
   title,
@@ -24,14 +25,14 @@ function ReportCard({
   };
 
   return (
-    <div className="ef-card p-5 sm:p-6 flex flex-col justify-between gap-5 transition-all duration-200 hover:border-primary/25 hover:shadow-card-hover">
+    <div className="ef-card group p-5 sm:p-6 flex flex-col justify-between gap-5 hover:border-primary/30 hover:shadow-card-hover hover:-translate-y-0.5">
       <div className="flex items-start justify-between gap-3">
         <span className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-muted">
           {title}
         </span>
         {icon && (
           <div
-            className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${toneClasses[tone]}`}
+            className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ef-icon-pop ${toneClasses[tone]}`}
           >
             {icon}
           </div>
@@ -40,9 +41,14 @@ function ReportCard({
 
       <div>
         <p className="font-display text-3xl sm:text-4xl font-semibold text-ink tracking-tight tabular-nums leading-none">
-          {showCurrency
-            ? formatCurrency(value)
-            : new Intl.NumberFormat("en-US").format(value || 0)}
+          <AnimatedNumber
+            value={value || 0}
+            formatter={(val) =>
+              showCurrency
+                ? formatCurrency(Math.round(val))
+                : new Intl.NumberFormat("en-US").format(Math.round(val))
+            }
+          />
         </p>
         {caption && <p className="text-xs text-ink-muted mt-2">{caption}</p>}
       </div>
