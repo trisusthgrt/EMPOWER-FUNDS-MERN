@@ -4,7 +4,7 @@ import {
   useElements,
   useStripe,
 } from "@stripe/react-stripe-js";
-import { Button, Modal, message as antdMessage } from "antd";
+import { Alert, Button, Modal, Spin, message as antdMessage } from "antd";
 import { HeartHandshake, Lock } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { createDonation } from "../../api/donations.api";
@@ -28,6 +28,8 @@ function CheckoutForm({
   reloadCampaignData: () => void;
 }) {
   const [loading, setLoading] = useState(false);
+  const [paymentReady, setPaymentReady] = useState(false);
+  const [elementError, setElementError] = useState("");
   const stripe = useStripe();
   const elements = useElements();
 
@@ -38,6 +40,15 @@ function CheckoutForm({
       setLoading(true);
 
       if (!stripe || !elements) {
+        antdMessage.error("Stripe is still loading. Please wait a moment.");
+        return;
+      }
+
+      if (!paymentReady) {
+        antdMessage.error(
+          elementError ||
+            "The card form did not load. Check that the Stripe publishable key matches the server secret key."
+        );
         return;
       }
 
@@ -115,13 +126,51 @@ function CheckoutForm({
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-        <PaymentElement />
-        <AddressElement
-          options={{
-            mode: "billing",
-            allowedCountries: ["US"],
-          }}
-        />
+        {elementError ? (
+          <Alert
+            type="error"
+            showIcon
+            message="Stripe checkout could not load"
+            description={elementError}
+          />
+        ) : null}
+
+        {!paymentReady && !elementError ? (
+          <div className="flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl bg-primary-soft/60 border border-primary/10">
+            <Spin size="small" />
+            <span className="text-xs font-medium text-ink-secondary whitespace-nowrap">
+              Loading secure card form...
+            </span>
+          </div>
+        ) : null}
+
+        <div className="flex flex-col gap-5">
+          <PaymentElement
+            onReady={() => {
+              setPaymentReady(true);
+              setElementError("");
+            }}
+            onLoadError={(event) => {
+              setPaymentReady(false);
+              setElementError(
+                event.error?.message ||
+                  "The Stripe card form failed to load. Confirm that client and server keys are from the same Stripe account."
+              );
+            }}
+          />
+          <AddressElement
+            options={{
+              mode: "billing",
+              allowedCountries: ["IN", "US"],
+              defaultValues: {
+                address: {
+                  country: "IN",
+                },
+              },
+            }}
+          />
+        </div>
+
         <div className="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-2 border-t border-line">
           <Button onClick={onClose} disabled={loading} className="w-full sm:w-auto">
             Cancel
@@ -130,8 +179,9 @@ function CheckoutForm({
             type="primary"
             htmlType="submit"
             loading={loading}
+            disabled={!paymentReady}
             icon={<Lock size={14} />}
-            className="w-full sm:w-auto px-6"
+            className="w-full sm:w-auto px-6 ef-btn-shine"
           >
             Confirm {formatCurrency(amount)} Donation
           </Button>

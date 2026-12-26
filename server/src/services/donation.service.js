@@ -1,7 +1,10 @@
 import CampaignModel from "../models/campaign.model.js";
 import DonationModel from "../models/donation.model.js";
 import { ApiError } from "../utils/ApiError.js";
-import { verifySucceededPayment } from "./payment.service.js";
+import {
+  releaseLocalPayment,
+  verifySucceededPayment,
+} from "./payment.service.js";
 
 const USER_PUBLIC_POPULATE = "name email isAdmin isActive createdAt updatedAt";
 
@@ -20,7 +23,7 @@ export const createDonation = async (userId, { campaign, paymentId, message }) =
     throw new ApiError(400, "This campaign is not accepting donations");
   }
 
-  const verifiedPayment = await verifySucceededPayment(paymentId);
+  const verifiedPayment = await verifySucceededPayment(paymentId, userId);
 
   let donation;
   try {
@@ -32,6 +35,7 @@ export const createDonation = async (userId, { campaign, paymentId, message }) =
       paymentId: verifiedPayment.paymentId,
     });
   } catch (error) {
+    await releaseLocalPayment(verifiedPayment.paymentId);
     if (error?.code === 11000) {
       throw new ApiError(409, "This payment has already been recorded");
     }
@@ -44,6 +48,7 @@ export const createDonation = async (userId, { campaign, paymentId, message }) =
     });
   } catch (error) {
     await DonationModel.findByIdAndDelete(donation._id);
+    await releaseLocalPayment(verifiedPayment.paymentId);
     throw error;
   }
 

@@ -1,6 +1,12 @@
 import apiClient from "./client";
 
+export type PaymentIntentResponse = {
+  mode: "stripe" | "local";
+  clientSecret: string;
+  paymentId: string;
+};
+
 export const createPaymentIntent = (amount: number) =>
-  apiClient.post<{ clientSecret: string }>("/api/payments/create-payment-intent", {
+  apiClient.post<PaymentIntentResponse>("/api/payments/create-payment-intent", {
     amount,
   });

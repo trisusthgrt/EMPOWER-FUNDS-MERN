@@ -31,7 +31,7 @@ function PrivateLayout() {
           <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-ink-secondary">
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck size={14} className="text-primary" />
-              Stripe-secured checkout
+              Secure checkout
             </span>
             <a
               href="mailto:tripathy.sushobhan@gmail.com"

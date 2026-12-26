@@ -20,6 +20,7 @@ import { formatCurrency, getProgressPercent } from "../../lib/format";
 import { CampaignType } from "../../types";
 import AnimatedNumber from "../common/animated-number";
 import CheckoutForm from "../payments/checkout-form";
+import LocalCheckoutForm from "../payments/local-checkout-form";
 
 const PRESET_AMOUNTS = [10, 25, 50, 100, 250];
 
@@ -33,6 +34,7 @@ function DonationsCard({
   const [amount, setAmount] = useState(25);
   const [message, setMessage] = useState("");
   const [clientSecretToken, setClientSecretToken] = useState("");
+  const [localPaymentId, setLocalPaymentId] = useState("");
   const [loading, setLoading] = useState(false);
   const [showCheckoutForm, setShowCheckoutForm] = useState(false);
 
@@ -54,11 +56,16 @@ function DonationsCard({
 
     try {
       setLoading(true);
+      const response = await createPaymentIntent(amount);
+      if (response.data.mode === "local") {
+        setLocalPaymentId(response.data.paymentId);
+        setShowCheckoutForm(true);
+        return;
+      }
       if (!stripePromise) {
         antdMessage.error("Stripe is not configured");
         return;
       }
-      const response = await createPaymentIntent(amount);
       setClientSecretToken(response.data.clientSecret);
       setShowCheckoutForm(true);
     } catch (error) {
@@ -200,7 +207,7 @@ function DonationsCard({
           </span>
           <span className="inline-flex items-center gap-1">
             <ShieldCheck size={12} className="text-primary" />
-            Powered by Stripe
+            Secure checkout
           </span>
         </div>
       </div>
@@ -223,6 +230,25 @@ function DonationsCard({
             }}
           />
         </Elements>
+      )}
+
+      {localPaymentId && (
+        <LocalCheckoutForm
+          open={showCheckoutForm}
+          onClose={() => {
+            setLocalPaymentId("");
+            setShowCheckoutForm(false);
+          }}
+          campaignData={campaignData}
+          amount={amount}
+          message={message}
+          paymentId={localPaymentId}
+          reloadCampaignData={() => {
+            reloadCampaignData();
+            setMessage("");
+            setAmount(25);
+          }}
+        />
       )}
     </div>
   );

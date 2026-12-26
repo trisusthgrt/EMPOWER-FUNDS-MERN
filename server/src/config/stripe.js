@@ -4,8 +4,13 @@ import { ApiError } from "../utils/ApiError.js";
 
 let stripeClient = null;
 
+export const isStripeConfigured = () => Boolean(env.stripeSecretKey);
+
+export const isLocalPaymentsEnabled = () =>
+  !env.isProduction && !isStripeConfigured();
+
 export const getStripe = () => {
-  if (!env.stripeSecretKey) {
+  if (!isStripeConfigured()) {
     throw new ApiError(503, "Payments are not configured");
   }
 

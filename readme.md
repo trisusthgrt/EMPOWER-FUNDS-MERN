@@ -62,8 +62,8 @@ That split makes it easier to change a rule, such as “only admins can create c
 | API | Node.js, Express, Mongoose |
 | Database | MongoDB Atlas, or any MongoDB URL |
 | Auth | JWT stored in a `token` cookie |
-| Payments | Stripe PaymentIntents |
-| Images | Firebase Storage |
+| Payments | Stripe PaymentIntents, with free local test checkout when Stripe keys are empty |
+| Images | Local API uploads in `server/uploads` |
 
 ## Folder structure
 
@@ -207,7 +207,7 @@ npm run lint     # ESLint
 | `DATABASE_URL` | MongoDB connection string. Required. |
 | `JWT_SECRET` | Secret used to sign login tokens. Required. |
 | `JWT_EXPIRES_IN` | Token lifetime, for example `24h`. |
-| `STRIPE_SECRET_KEY` | Stripe secret key. Required for donations. |
+| `STRIPE_SECRET_KEY` | Stripe secret key. Leave empty in local development to use free test checkout. |
 | `CLIENT_ORIGIN` | Allowed browser origin. Current local value is `http://localhost:8001`. |
 
 ### Client (`client/.env`)
@@ -216,7 +216,7 @@ npm run lint     # ESLint
 | --- | --- |
 | `VITE_API_BASE_URL` | Leave empty in local dev to use the Vite `/api` proxy. |
 | `VITE_FIREBASE_*` | Optional leftover Firebase keys. Campaign media no longer uses Firebase Storage. |
-| `VITE_STRIPE_PUBLISHABLE_KEY` | Stripe publishable key. Must match the server secret key. |
+| `VITE_STRIPE_PUBLISHABLE_KEY` | Stripe publishable key. Required only when the server has a Stripe secret key. |
 
 ## First admin user
 
@@ -267,11 +267,11 @@ Login returns `{ token, message }`. The client stores the token in a cookie name
 ## Donation flow
 
 1. The donor enters an amount on the campaign page.
-2. The API creates a Stripe PaymentIntent.
-3. Stripe confirms the payment in the browser.
-4. The API verifies the PaymentIntent, records the donation, and increments the campaign total.
+2. The API creates a Stripe PaymentIntent, or a free local test payment when Stripe keys are empty in development.
+3. Stripe confirms the payment in the browser, or the donor confirms the local test checkout.
+4. The API verifies the payment, records the donation, and increments the campaign total.
 
-Campaign browsing and admin tools work without Stripe keys. Donations do not.
+Local test checkout never charges a card. Production still requires Stripe keys.
 
 ## Troubleshooting
 
@@ -288,7 +288,7 @@ Check the Atlas username, password, IP access list, and that the URL includes `/
 Confirm the API is running on port `8002` and the client is on port `8001`.
 
 **Donate button fails**  
-Set matching Stripe keys in `server/.env` and `client/.env`, then restart both apps.
+In local development, leave `STRIPE_SECRET_KEY` empty to use free test checkout, then restart the API. For real Stripe checkout, set matching keys in `server/.env` and `client/.env`, then restart both apps.
 
 **Photo or video upload fails**  
 Confirm the API is running, you are logged in as admin, images are 5MB or smaller, and videos are 50MB or smaller. Files are saved in `server/uploads`.

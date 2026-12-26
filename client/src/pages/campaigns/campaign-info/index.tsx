@@ -281,7 +281,7 @@ function CampaignInfoPage() {
                       className="text-emerald-700 shrink-0 mt-0.5"
                     />
                     <p className="text-xs text-ink-secondary leading-relaxed">
-                      Payments are encrypted and processed safely through Stripe.
+                      Donations are recorded securely and update campaign progress immediately.
                     </p>
                   </div>
                   <div className="flex items-start gap-2.5">
