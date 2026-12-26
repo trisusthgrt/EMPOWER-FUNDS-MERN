@@ -25,18 +25,18 @@ function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-canvas">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden grid grid-cols-1 lg:grid-cols-12 bg-canvas">
       {/* Desktop Showcase */}
-      <div className="hidden lg:block lg:col-span-6 xl:col-span-7">
+      <div className="hidden lg:block lg:col-span-6 xl:col-span-7 lg:h-screen">
         <WelcomeContent />
       </div>
 
       {/* Form Column */}
-      <div className="lg:col-span-6 xl:col-span-5 flex flex-col justify-between min-h-screen">
+      <div className="lg:col-span-6 xl:col-span-5 flex flex-col justify-between min-h-screen lg:min-h-0 lg:h-screen lg:overflow-hidden">
         {/* Mobile Brand Banner */}
-        <div className="lg:hidden bg-primary text-white px-6 py-7 relative overflow-hidden">
+        <div className="lg:hidden bg-primary text-white px-6 py-6 relative overflow-hidden">
           <div className="ef-grid-pattern absolute inset-0 opacity-40 pointer-events-none" />
-          <div className="relative z-10 flex flex-col gap-3">
+          <div className="relative z-10 flex flex-col gap-2.5">
             <BrandMark variant="light" size="md" />
             <p className="text-sm text-white/80 max-w-sm leading-relaxed">
               Join a community turning generosity into measurable change.
@@ -44,21 +44,21 @@ function RegisterPage() {
           </div>
         </div>
 
-        <div className="flex-1 flex items-center justify-center px-5 py-10 sm:px-10">
-          <div className="w-full max-w-[420px]">
-            <div className="mb-8">
-              <p className="ef-section-label text-accent mb-2">Get Started</p>
-              <h1 className="font-display text-3xl sm:text-[34px] font-semibold text-ink tracking-tight leading-tight">
+        <div className="flex-1 flex items-center justify-center px-5 py-6 sm:px-8 lg:py-4">
+          <div className="w-full max-w-[400px]">
+            <div className="mb-4">
+              <p className="ef-section-label text-accent mb-1">Get Started</p>
+              <h1 className="font-display text-2xl sm:text-3xl font-semibold text-ink tracking-tight leading-tight">
                 Create your account
               </h1>
-              <p className="text-sm text-ink-secondary mt-2">
+              <p className="text-sm text-ink-secondary mt-1">
                 Start discovering causes and making secure contributions in seconds.
               </p>
             </div>
 
-            <div className="ef-card p-6 sm:p-7">
+            <div className="ef-card p-5 sm:p-6">
               <Form
-                className="flex flex-col gap-4"
+                className="flex flex-col gap-3"
                 layout="vertical"
                 onFinish={onSubmit}
                 requiredMark={false}
@@ -110,17 +110,16 @@ function RegisterPage() {
                   htmlType="submit"
                   size="large"
                   loading={loading}
+                  icon={!loading ? <ArrowRight size={16} /> : undefined}
+                  iconPosition="end"
                   block
-                  className="mt-2"
+                  className="mt-1.5"
                 >
-                  <span className="inline-flex items-center justify-center gap-2">
-                    Create Account
-                    {!loading && <ArrowRight size={16} />}
-                  </span>
+                  Create Account
                 </Button>
               </Form>
 
-              <div className="mt-6 pt-5 border-t border-line text-center">
+              <div className="mt-4 pt-3.5 border-t border-line text-center">
                 <p className="text-sm text-ink-secondary">
                   Already have an account?{" "}
                   <Link
@@ -134,9 +133,9 @@ function RegisterPage() {
             </div>
 
             {/* Organizer Outreach */}
-            <div className="mt-6 p-4 rounded-2xl bg-primary-soft/70 border border-primary/10 text-xs text-ink-secondary leading-relaxed flex items-start gap-3">
-              <div className="w-8 h-8 rounded-lg bg-surface text-primary flex items-center justify-center shrink-0 border border-line">
-                <Mail size={15} />
+            <div className="mt-3.5 p-3 rounded-2xl bg-primary-soft/70 border border-primary/10 text-xs text-ink-secondary leading-relaxed flex items-start gap-2.5">
+              <div className="w-7 h-7 rounded-lg bg-surface text-primary flex items-center justify-center shrink-0 border border-line">
+                <Mail size={14} />
               </div>
               <p>
                 Want to launch your own campaign?{" "}
@@ -152,7 +151,7 @@ function RegisterPage() {
           </div>
         </div>
 
-        <div className="px-6 py-4 text-center text-xs text-ink-muted">
+        <div className="px-6 py-3 text-center text-[11px] text-ink-muted shrink-0">
           EmpowerFunds · Secure philanthropic fundraising
         </div>
       </div>

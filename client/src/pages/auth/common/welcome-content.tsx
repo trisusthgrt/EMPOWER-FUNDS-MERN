@@ -4,24 +4,24 @@ import BrandMark from "../../../components/common/brand-mark";
 function WelcomeContent() {
   const highlights = [
     {
-      icon: <ShieldCheck size={18} className="text-[#F29F7E]" />,
+      icon: <ShieldCheck size={17} className="text-[#F29F7E]" />,
       title: "Verified & transparent",
       description: "Every contribution is tracked and routed securely through Stripe.",
     },
     {
-      icon: <Globe2 size={18} className="text-[#F29F7E]" />,
+      icon: <Globe2 size={17} className="text-[#F29F7E]" />,
       title: "Community-driven causes",
       description: "Support education, health, environment, and human rights worldwide.",
     },
     {
-      icon: <Sparkles size={18} className="text-[#F29F7E]" />,
+      icon: <Sparkles size={17} className="text-[#F29F7E]" />,
       title: "Real-time impact reports",
       description: "Follow campaign progress and review your personal giving history.",
     },
   ];
 
   return (
-    <div className="relative h-full w-full bg-primary overflow-hidden flex flex-col justify-between p-10 xl:p-14 text-white">
+    <div className="relative h-full w-full bg-primary overflow-hidden flex flex-col justify-between p-8 xl:p-11 text-white">
       {/* Decorative layers */}
       <div className="ef-grid-pattern absolute inset-0 opacity-60 pointer-events-none" />
       <div
@@ -40,35 +40,37 @@ function WelcomeContent() {
       />
 
       {/* Top Brand */}
-      <div className="relative z-10">
-        <BrandMark variant="light" size="lg" />
+      <div className="relative z-10 shrink-0">
+        <BrandMark variant="light" size="md" />
       </div>
 
       {/* Main Message */}
-      <div className="relative z-10 my-10 max-w-lg">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#F29F7E] mb-4">
+      <div className="relative z-10 my-4 xl:my-6 max-w-lg">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#F29F7E] mb-3">
           Collective Generosity Platform
         </p>
-        <h2 className="font-display text-4xl xl:text-5xl font-semibold leading-[1.12] tracking-tight text-white">
+        <h2 className="font-display text-3xl xl:text-[42px] font-semibold leading-[1.12] tracking-tight text-white">
           Small acts of giving create lasting change.
         </h2>
-        <p className="text-sm xl:text-base text-white/75 mt-5 leading-relaxed">
+        <p className="text-sm text-white/75 mt-3.5 leading-relaxed">
           Discover vetted campaigns, track every dollar raised in real time, and
           build a measurable legacy of impact alongside a caring global community.
         </p>
 
-        <div className="mt-9 flex flex-col gap-4">
+        <div className="mt-6 flex flex-col gap-3">
           {highlights.map((item) => (
             <div
               key={item.title}
-              className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/[0.06] border border-white/10 backdrop-blur-sm"
+              className="flex items-start gap-3 p-3 rounded-xl bg-white/[0.06] border border-white/10 backdrop-blur-sm"
             >
-              <div className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0 mt-0.5">
                 {item.icon}
               </div>
               <div>
-                <h3 className="text-sm font-semibold text-white">{item.title}</h3>
-                <p className="text-xs text-white/70 mt-0.5 leading-relaxed">
+                <h3 className="text-[13px] font-semibold text-white leading-tight">
+                  {item.title}
+                </h3>
+                <p className="text-xs text-white/70 mt-0.5 leading-snug">
                   {item.description}
                 </p>
               </div>
@@ -78,14 +80,14 @@ function WelcomeContent() {
       </div>
 
       {/* Bottom Quote */}
-      <div className="relative z-10 border-t border-white/15 pt-6 max-w-lg">
-        <div className="flex items-start gap-3">
-          <Quote size={18} className="text-[#F29F7E] shrink-0 mt-0.5" />
+      <div className="relative z-10 border-t border-white/15 pt-4 max-w-lg shrink-0">
+        <div className="flex items-start gap-2.5">
+          <Quote size={16} className="text-[#F29F7E] shrink-0 mt-0.5" />
           <div>
-            <p className="font-display text-base italic text-white/90 leading-relaxed">
+            <p className="font-display text-sm xl:text-[15px] italic text-white/90 leading-snug">
               “Happiness doesn’t result from what we get, but from what we give.”
             </p>
-            <p className="text-xs text-white/55 mt-1.5">— Ben Carson</p>
+            <p className="text-[11px] text-white/55 mt-1">— Ben Carson</p>
           </div>
         </div>
       </div>
